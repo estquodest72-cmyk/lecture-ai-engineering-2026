@@ -32,6 +32,7 @@
 [tool return] glossary_make_quiz -> 講義は全13回です。99回の講義は存在しません。…
 [usage] 入力 5,618 tokens / 出力 68 tokens / モデル応答 2 回
 - 気づき・疑問：今の日時を取得するtoolと, 講義の開講日を返すtoolを作成し, 第N回の講義は何日後かに答える様にした.
+
 uv run python -m app.mcp_agent --trace "第7回の講義は何日後ですか?"
 [server] glossary: コマンドで起動（uv run python -m app.mcp_server）
 [server] fetch: コマンドで起動（uvx mcp-server-fetch==2026.11.11 --no-readability-js）
