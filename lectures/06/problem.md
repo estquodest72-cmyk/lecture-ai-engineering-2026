@@ -285,7 +285,7 @@ STEP 4 まで終わらなかった場合は、終わったところまでを書�
 ```bash
 git status
 uv run python -m app.mcp_agent --list-tools
-uv run python -m app.mcp_agent --trace "第2回では何を学びますか？"
+
 uv run pytest -q
 ```
 

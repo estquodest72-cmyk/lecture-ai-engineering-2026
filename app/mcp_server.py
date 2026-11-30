@@ -28,7 +28,74 @@ server = MCPServer(
 server.tool()(tools.search_glossary)
 
 # TODO(宿題・基礎): get_lecture_summary も公開しよう
+server.tool()(tools.get_lecture_summary)
 
+import json
+import random
+from app.tools import load_glossary
+@server.tool()
+def make_quiz(lecture: int) -> str:
+    """指定した回の用語から 1つを選び、
+    確認問題と答えを返す。
+    「第2回の確認問題を出して」のように、
+    復習用の問題を求められたときに使う。
+    """
+    if lecture < 1 or lecture > 13:
+        return f"講義は全13回です。{lecture}回の講義は存在しません。"
+    # 1. load_glossary() から lecture が一致する用語を集める
+    glossary = load_glossary()
+    glossary = [g for g in load_glossary() if g["lecture"] == lecture]
+    if not glossary:
+        return "クイズを作成できません。用語集に項目がありません。"
+    # 2. 1 つ選ぶ（random.choice ）
+    choice = random.choice(glossary)
+    # 3. 問題と答えを文字列で返す（ json.dumps など）
+    return json.dumps(
+        {
+            "term": choice["term"],
+            "definition": choice["definition"]
+        },
+        ensure_ascii=False,
+    )
+
+import datetime
+@server.tool()
+def now() -> str:
+    """今の日時を%Y年%m月%d日 %H:%M:%S形式で返す。
+    今の日時を尋ねらた時や、今の日時を基準に判断する必要があるときに用いる。
+    """
+    return json.dumps(
+        {
+            "now": datetime.datetime.now().strftime('%Y年%m月%d日 %H:%M:%S'),
+        },
+        ensure_ascii=False
+    )
+
+@server.tool()
+def lecture_dates(lecture: int) -> str:
+    """指定した回が行われる日付を返す。
+    「第2回の講義はいつですか」のように、
+    開講日を求められたときに使う。
+    """
+    L = [
+        '2026-10-19',
+        '2026-10-26',
+        '2026-11-2',
+        '2026-11-9',
+        '2026-11-16',
+        '2026-11-23',
+        '2026-11-30',
+        '2026-12-7',
+        '2026-12-14',
+        '2026-12-21',
+        '2027-1-12',
+        '2027-1-18',
+        '2027-1-25'
+    ]
+    if lecture < 1 or lecture > 13:
+        return f"講義は全13回です。{lecture}回の講義は存在しません。"
+    else:
+        return f"第{lecture}回の講義は{L[lecture]}に行われます。"
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="用語集 MCP サーバー")
