@@ -4,11 +4,12 @@
 
 <!-- [tool call] の行は、表示された行をそのまま貼り付けてください。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 1 のツールの名前：
-- STEP 2 の [tool call]：
-- STEP 3 の [tool call]：
-- STEP 4 の [tool call]：
-- 気づき・疑問：
+- STEP 1 のツールの名前：search_materials / glossary_search_glossary
+- STEP 2 の [tool call]：glossary_search_glossary({'query': '3レベル'})
+- STEP 3 の [tool call]：glossary_search_glossary({'query': 'MCP'})
+※https://modelcontextprotocol.io/へのアクセスエラーが生じた為, https://github.com/modelcontextprotocol/modelcontextprotocol/に変えて実行した.
+- STEP 4 の [tool call]：aws_aws___search_documentation({'search_phrase': 'Amazon S3 バージョニング 概要', 'topics': ['general']})
+- 気づき・疑問：MCPサーバは便利な一方, 意図しない外部通信を発生させる等危険性も感じた.
 
 ## 宿題
 
