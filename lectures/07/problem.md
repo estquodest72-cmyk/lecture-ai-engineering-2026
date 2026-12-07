@@ -120,7 +120,7 @@ aws configure sso --use-device-code
 
 - アカウントとロールは 1 つずつなので、自動で選ばれます（`Using the account ID …`、`Using the role name "Student"` と表示されます）
 - `SSO region` はログインの窓口があるリージョン（東京）、`Default client Region` はアプリを作るリージョン（バージニア北部）です。違う値で正しいです
-
+h
 2. 表示された URL（`https://d-9567b5c296.awsapps.com/start/#/device`）をブラウザで開き、表示されたコードを入力して許可します。2 回目以降、またはログインの期限が切れたときは、次のコマンドでログインし直します
 
 ```bash
