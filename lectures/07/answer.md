@@ -80,6 +80,23 @@
 - AI ツールを使った箇所と、自分で確かめた範囲：
 - 気づき・疑問：
 
+### 基礎 の記録
+
+- 動作
+  - 時刻: 2026-12-07T00:47:28.787000+00:00
+  - 使ったモデル: us.amazon.nova-lite-v1:0
+  - トークン数(input/output): 5/68
+  - 実行時間(ms): 6090 (354.00+5735.78)
+- 公開範囲: 指定したe-mailアドレスの所有者(初期PWを受信可能)のみ. ログイン画面自体は誰でも見られる(IP制限はない).
+- 構成: 
+  - simplechat/terraform/frontend_hosting.tf: aws_cloudfront_distribution.website, aws_cloudfront_origin_access_control.website, data.aws_cloudfront_cache_policy.caching_optimized, data.aws_cloudfront_response_headers_policy.security_headers
+  - frontend_hosting.tf: aws_s3_bucket.website, aws_s3_bucket_public_access_block.website, aws_s3_bucket_policy.website, data.aws_iam_policy_document.website_bucket, aws_s3_bucket_cors_configuration.website
+  - frontend_upload.tf: aws_s3_object.index_html, aws_s3_object.config_js, aws_s3_object.frontend[...]
+  - simplechat/terraform/cognito.tf: aws_cognito_user_pool.chatbot, aws_cognito_user_pool_client.chatbot, aws_cognito_user.allowed[0]
+  - simplechat/terraform/api_gateway.tf: aws_api_gateway_rest_api.chatbot, aws_api_gateway_resource.chat, aws_api_gateway_deployment.chatbot, aws_api_gateway_stage.prod, aws_api_gateway_authorizer.cognito, aws_api_gateway_method.chat_post, aws_api_gateway_integration.chat_post, aws_api_gateway_method.options[...], aws_api_gateway_integration.options[...], aws_api_gateway_integration_response.options[...], aws_api_gateway_method_response.options[...], aws_api_gateway_gateway_response.cors[...]
+  - simplechat/terraform/lambda.tf, simplechat/lambda/index.py: aws_lambda_function.chat, data.archive_file.chat_lambda, aws_lambda_permission.api_gateway, aws_iam_role.chat_lambda, data.aws_iam_policy_document.lambda_assume_role, aws_iam_role_policy_attachment.chat_lambda_basic, aws_iam_role_policy.chat_lambda_bedrock, data.aws_iam_policy_document.chat_lambda_bedrock, aws_cloudwatch_log_group.chat_lambda
+- 月額試算（例：利用者 100 人 × 1 日 10 回 × 20 日 = 20,000 回）(USD): 2*0.06+2*0.24=0.50
+
 ### 実装 の記録
 
 <!-- 実装まで進んだら書きます。 -->
