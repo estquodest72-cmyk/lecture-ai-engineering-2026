@@ -80,14 +80,69 @@
 - AI ツールを使った箇所と、自分で確かめた範囲：
 - 気づき・疑問：
 
+### 基礎 の記録
+
+- 動作
+  - 時刻: 2026-12-07T00:47:28.787000+00:00
+  - 使ったモデル: us.amazon.nova-lite-v1:0
+  - トークン数(input/output): 5/68
+  - 実行時間(ms): 6090 (354.00+5735.78)
+- 公開範囲: 指定したe-mailアドレスの所有者(初期PWを受信可能)のみ. ログイン画面自体は誰でも見られる(IP制限はない).
+- 構成: 
+  - simplechat/terraform/frontend_hosting.tf: aws_cloudfront_distribution.website, aws_cloudfront_origin_access_control.website, data.aws_cloudfront_cache_policy.caching_optimized, data.aws_cloudfront_response_headers_policy.security_headers
+  - frontend_hosting.tf: aws_s3_bucket.website, aws_s3_bucket_public_access_block.website, aws_s3_bucket_policy.website, data.aws_iam_policy_document.website_bucket, aws_s3_bucket_cors_configuration.website
+  - frontend_upload.tf: aws_s3_object.index_html, aws_s3_object.config_js, aws_s3_object.frontend[...]
+  - simplechat/terraform/cognito.tf: aws_cognito_user_pool.chatbot, aws_cognito_user_pool_client.chatbot, aws_cognito_user.allowed[0]
+  - simplechat/terraform/api_gateway.tf: aws_api_gateway_rest_api.chatbot, aws_api_gateway_resource.chat, aws_api_gateway_deployment.chatbot, aws_api_gateway_stage.prod, aws_api_gateway_authorizer.cognito, aws_api_gateway_method.chat_post, aws_api_gateway_integration.chat_post, aws_api_gateway_method.options[...], aws_api_gateway_integration.options[...], aws_api_gateway_integration_response.options[...], aws_api_gateway_method_response.options[...], aws_api_gateway_gateway_response.cors[...]
+  - simplechat/terraform/lambda.tf, simplechat/lambda/index.py: aws_lambda_function.chat, data.archive_file.chat_lambda, aws_lambda_permission.api_gateway, aws_iam_role.chat_lambda, data.aws_iam_policy_document.lambda_assume_role, aws_iam_role_policy_attachment.chat_lambda_basic, aws_iam_role_policy.chat_lambda_bedrock, data.aws_iam_policy_document.chat_lambda_bedrock, aws_cloudwatch_log_group.chat_lambda
+- 月額試算（例：利用者 100 人 × 1 日 10 回 × 20 日 = 20,000 回）(USD): 2*0.06+2*0.24=0.50
+
 ### 実装 の記録
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
+- 変更したところと理由：モデル: s.amazon.nova-lite-v1:0 -> us.amazon.nova-micro-v1
+  - 理由: モデルを変えると, コスト, 応答速度, 生成内容等, 影響範囲が大きいと思われる為.
+- plan の差分（最後の行と、変わるリソース）：Plan: 0 to add, 1 to change, 0 to destroy.
+
+```text
+  # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat-chat"
+        tags                           = {}
+        # (32 unchanged attributes hidden)
+
+      ~ environment {
+          ~ variables = {
+              ~ "MODEL_ID"                = "us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:0"
+                # (1 unchanged element hidden)
+            }
+        }
+
+        # (3 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ model_id                   = "us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:
+```
 - 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+
+```text
+2026-12-07T12:08:04.027000+00:00 2026/12/07/[$LATEST]1c6b5c947913406380ed7728686cab23 Using model: us.amazon.nova-micro-v1:0
+2026-12-07T12:08:06.880000+00:00 2026/12/07/[$LATEST]1c6b5c947913406380ed7728686cab23 Bedrock response: {"output": {"message": {"content": [{"text": "日本の首都は東京です。東京は日本政府の行政の中心地であり、多くの官公庁や国際機関が置かれています。また、東京は日本の経済、文化、教育の中心地としても知られています。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 5, "outputTokens": 50, "totalTokens": 55, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-07T12:08:06.887000+00:00 2026/12/07/[$LATEST]1c6b5c947913406380ed7728686cab23 REPORT RequestId: 342d7972-2250-43c7-90f0-f9ead025f5a7    Duration: 4655.54 ms    Billed Duration: 5001 ms        Memory Size: 128 MB     Max Memory Used: 92 MB  Init Duration: 344.64 ms
+```
+- 戻し方と、戻した結果：terraform.tfvarsを書き戻し, 再度以下を実行:
+```bash
+terraform init -backend-config=backend.hcl
+terraform fmt -check
+terraform validate
+terraform plan -out=day7.tfplan
+terraform apply day7.tfplan
+terraform output
+```
 
 ### 発展1 の記録
 
